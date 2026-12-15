@@ -322,15 +322,27 @@ SHA-256 declared for it (the presigned PUT is signed with `ChecksumSHA256`).
 The API's tests prove it against moto; this section records the one-off check
 against real S3 on playground (task 6.2 of change `firmware-release-channel`).
 
-**Not run yet.** To be filled in by task 6.2 with:
+**Run 2026-12-15 on playground**, API commit `7edb6b8` (th3seus-api PR #11),
+botocore 1.42.89:
 
-- date, stage, and the API commit and botocore version deployed;
-- how the corrupted upload was made (a declared `ariadne-lite-<version>.*`
-  file PUT to its presigned URL with different bytes but the returned
-  headers);
-- S3's exact response (status and error code);
-- that `POST /api/firmware/releases/ariadne-lite/<version>/complete` then
-  answered 409 naming the file and the release stayed out of the listing.
+- Declared `0.0.3-rc1` (tag `v1.16.1-0.0.3-rc1`, never pushed) with the real
+  `1.0.0-rc1` files renamed, through `publish_firmware.py`'s own
+  `build_declaration` and `put_file`. Declare answered 201.
+- PUT `ariadne-lite-0.0.3-rc1.px4` to its presigned URL with exactly the
+  returned headers and the same length, one byte flipped in the middle.
+- S3 answered **HTTP 400 `BadDigest`**; nothing was stored.
+- `POST /api/firmware/releases/ariadne-lite/0.0.3-rc1/complete` answered 409:
+  `ariadne-lite 0.0.3-rc1 stays pending: ... ariadne-lite-0.0.3-rc1.px4: not
+  found in storage` (and the same for the two files never uploaded).
+- The listing showed only `1.0.0-rc1`. `0.0.3-rc1` is left as a stale pending
+  row, which is harmless ([above](#recovering-a-stuck-pending-release)); the
+  vendor version `0.0.3` is never to be used for a real release.
+
+The same day `v1.16.1-1.0.0-rc1` went through the whole path (fork run
+49558198647): the playground listing's SHA-256 and size for all three files
+equal the GitHub Release's `SHA256SUMS`, and each file downloaded through
+`/api/firmware/ariadne-lite/releases/1.0.0-rc1/assets/<file>` (302 to S3) has
+the same SHA-256.
 
 ## First-time setup
 
