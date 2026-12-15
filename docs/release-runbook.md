@@ -1,5 +1,9 @@
 # HITL Daemon Release Runbook
 
+Ariadne Lite firmware has its own release channel (separate token, tables and
+endpoints), published by the public PX4 fork's GitHub Actions rather than from
+here: see [firmware-release-runbook.md](firmware-release-runbook.md).
+
 ## Publishing
 
 ```bash
